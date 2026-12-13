@@ -67,6 +67,8 @@ def main() -> None:
                        help='Print raw JSON metrics instead of a formatted table')
 
     for command in (serve, check, bench):
+        command.add_argument('--host', default='127.0.0.1',
+                             help='Server address (default: 127.0.0.1, loopback only)')
         command.add_argument('--port', type=int, default=8080)
         command.add_argument('--model', default='qwen4')
     args = parser.parse_args()
@@ -80,10 +82,11 @@ def main() -> None:
                    microbatch_size=args.microbatch_size, threads=args.threads, mtp=args.mtp,
                    mtp_draft_tokens=args.mtp_draft_tokens, load_mode=args.load_mode,
                    lazy_mode=args.lazy_mode, kv_cache_type=args.kv_cache_type,
-                   reasoning=args.reasoning, reasoning_effort=args.reasoning_effort)
+                   reasoning=args.reasoning, reasoning_effort=args.reasoning_effort,
+                   host=args.host)
         elif args.command == 'bench':
             report = run_benchmark(
-                LocalServer(args.port, args.model),
+                LocalServer(args.port, args.model, args.host),
                 runs=args.runs,
                 warmup=args.warmup,
                 max_tokens=args.max_tokens,
@@ -91,7 +94,7 @@ def main() -> None:
             )
             print(json.dumps(report, indent=2) if args.as_json else format_report(report))
         else:
-            context_check(LocalServer(args.port, args.model))
+            context_check(LocalServer(args.port, args.model, args.host))
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f'{error}\n')
 

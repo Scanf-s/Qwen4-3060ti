@@ -26,7 +26,7 @@ class MainTests(unittest.TestCase):
         self.assertEqual(launch.call_args.kwargs, {
             'cpu_expert_layers': 36, 'batch_size': 512, 'microbatch_size': 256, 'threads': 12, 'mtp': True,
             'mtp_draft_tokens': 3, 'load_mode': 'mmap', 'lazy_mode': None, 'kv_cache_type': None,
-            'reasoning': 'on', 'reasoning_effort': None,
+            'reasoning': 'on', 'reasoning_effort': None, 'host': '127.0.0.1',
         })
 
     def test_serve_forwards_native_linux_tuning_options(self) -> None:
@@ -35,12 +35,12 @@ class MainTests(unittest.TestCase):
                 'serve', '--threads', '8', '--cpu-expert-layers', '34', '--batch-size', '1024',
                 '--microbatch-size', '512', '--mtp', '--mtp-draft-tokens', '2',
                 '--load-mode', 'none', '--lazy-mode', 'off', '--kv-cache-type', 'q8_0',
-                '--reasoning', 'off', '--reasoning-effort', 'off',
+                '--reasoning', 'off', '--reasoning-effort', 'off', '--host', '172.17.0.1',
             )
         self.assertEqual(launch.call_args.kwargs, {
             'cpu_expert_layers': 34, 'batch_size': 1024, 'microbatch_size': 512, 'threads': 8, 'mtp': True,
             'mtp_draft_tokens': 2, 'load_mode': 'none', 'lazy_mode': 'off', 'kv_cache_type': 'q8_0',
-            'reasoning': 'off', 'reasoning_effort': 'off',
+            'reasoning': 'off', 'reasoning_effort': 'off', 'host': '172.17.0.1',
         })
 
     def test_setup_forwards_verify(self) -> None:

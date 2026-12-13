@@ -10,8 +10,8 @@ from .assets import CUDA_DIR, MODEL_FILE, MTP_DRAFT, RUNTIME_DIR, SHARDS
 
 
 class LocalServer:
-    def __init__(self, port: int, model: str):
-        self.url = f'http://127.0.0.1:{port}'
+    def __init__(self, port: int, model: str, host: str = '127.0.0.1'):
+        self.url = f'http://{host}:{port}'
         self.model = model
         self.opener = build_opener(ProxyHandler({}))
 
@@ -99,7 +99,10 @@ def launch(root: Path, context: int, port: int, gpu_layers: str, model: str, *,
            microbatch_size: int = 128, threads: int = 6, mtp: bool = False,
            mtp_draft_tokens: int = 3, load_mode: str = 'mmap',
            lazy_mode: str | None = None, kv_cache_type: str | None = None,
-           reasoning: str = 'on', reasoning_effort: str | None = None) -> None:
+           reasoning: str = 'on', reasoning_effort: str | None = None,
+           host: str = '127.0.0.1') -> None:
+    if not host:
+        raise ValueError('--host must not be empty')
     if cpu_expert_layers is not None and cpu_expert_layers < 0:
         raise ValueError('--cpu-expert-layers must be nonnegative')
     if batch_size < 1 or microbatch_size < 1:
@@ -151,7 +154,7 @@ def launch(root: Path, context: int, port: int, gpu_layers: str, model: str, *,
             '-c', str(context), '-np', '1', '-b', str(batch_size), '-ub', str(microbatch_size),
             '-t', str(threads), '-tb', str(threads),
             '-fa', 'auto', '--reasoning', reasoning, '--reasoning-effort', effective_effort,
-            '--host', '127.0.0.1', '--port', str(port),
+            '--host', host, '--port', str(port),
             '--alias', model]
     if kv_cache_type is not None:
         args.extend(['-ctk', kv_cache_type, '-ctv', kv_cache_type])

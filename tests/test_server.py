@@ -57,6 +57,10 @@ class LaunchTests(unittest.TestCase):
         self.assertNotIn('--spec-type', args)
         self.assertTrue(environment['LD_LIBRARY_PATH'].startswith(str(self.root / 'runtime' / CUDA_DIR)))
 
+    def test_host_option_sets_listen_address(self) -> None:
+        _, args, _ = self.launch(host='172.17.0.1')
+        self.assertEqual(option(args, '--host'), '172.17.0.1')
+
     def test_threads_option_sets_generation_and_batch_threads(self) -> None:
         _, args, _ = self.launch(threads=12)
         self.assertEqual(option(args, '-t'), '12')
@@ -128,6 +132,7 @@ class LaunchTests(unittest.TestCase):
             ({'reasoning': 'maybe'}, '--reasoning must be one of'),
             ({'reasoning_effort': 'max'}, '--reasoning-effort must be one of'),
             ({'reasoning': 'off', 'reasoning_effort': 'high'}, '--reasoning off requires --reasoning-effort off'),
+            ({'host': ''}, '--host must not be empty'),
         ]
         for options, message in cases:
             with self.subTest(options=options):

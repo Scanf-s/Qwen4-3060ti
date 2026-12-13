@@ -235,7 +235,7 @@ The [launcher](qwen4/server.py) starts `llama-server` with conservative defaults
 | **KV cache type** | `--kv-cache-type TYPE` | `f16` *(server default)* | Sets `-ctk` and `-ctv` together when specified (use `q8_0` for 32K to 64K contexts). |
 | **MTP drafting** | `--mtp`, `--mtp-draft-tokens N` | *(off by default)* | Enables the `Q4_0` GPU draft model (`--spec-type draft-mtp`, default `N=3`, fastest at `N=2`). |
 | **Reasoning** | `--reasoning`, `--reasoning-effort` | `--reasoning on --reasoning-effort high` | Controls thinking mode (`--reasoning off` automatically sets `--reasoning-effort off`). |
-| **Endpoint** | `--port`, `--model` | `--host 127.0.0.1 --port 8080 --alias qwen4` | Binds to localhost only and sets the OpenAI model ID. |
+| **Endpoint** | `--host`, `--port`, `--model` | `--host 127.0.0.1 --port 8080 --alias qwen4` | Binds to localhost by default and sets the OpenAI model ID. Use `--host 172.17.0.1` to serve Docker containers on the default bridge network. |
 
 ## Reference machine
 

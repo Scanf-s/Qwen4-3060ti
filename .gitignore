@@ -2,7 +2,7 @@
 /runtime/
 /downloads/
 /experiments/
-/evaluation/work/
+/benchmarks/work/
 __pycache__/
 *.py[cod]
 *.gguf

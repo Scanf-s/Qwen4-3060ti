@@ -141,6 +141,44 @@ The standard 518-token benchmark hides most of the prefill cost because each req
 - **Decode:** Identical flags gave 52.31 to 56.79 tok/s across server loads at 518 tokens, so decode differences under about 8% are within run-to-run variance. The microbatch size changed draft acceptance (70% to 66% at 518 tokens), which explains why decode moved in both directions across prompt lengths.
 - **`2048 / 2048`:** Prefill was fastest, but 208 MiB of free VRAM is below the tightest limits measured earlier (409 MiB to 415 MiB), so the profiles use `1024 / 1024`.
 
+## Benchmark subsets (BFCL and Aider Polyglot)
+
+These runs measure tool-calling and coding ability on fixed subsets with the scripts in [`benchmarks/`](../benchmarks/). Each setting ran on its own server load with reasoning effort `high` unless reasoning was off. `fast16k-a` and `fast16k-b` used identical flags to measure run-to-run variance.
+
+| Setting | Flags |
+| --- | --- |
+| `fast16k` | Fastest 16K profile: `34` CPU layers, `1024 / 1024`, 8 threads, `none`, MTP `n=2` |
+| `fast16k-noreason` | Same as `fast16k`, with `--reasoning off` |
+| `long64k` | 64K profile: `36` CPU layers, `1024 / 512`, 8 threads, `none`, `q8_0` KV cache, MTP `n=2` |
+
+### BFCL tool calling (170 cases, `bfcl-eval` 2026.3.23)
+
+| Category (cases) | `fast16k-a` | `fast16k-b` | `fast16k-noreason` | `long64k` |
+| --- | ---: | ---: | ---: | ---: |
+| `simple_python` (30) | 26 | 26 | 27 | 27 |
+| `multiple` (30) | 27 | 27 | 27 | 26 |
+| `parallel` (30) | 27 | 27 | 17 | 27 |
+| `parallel_multiple` (30) | 29 | 29 | 24 | 29 |
+| `irrelevance` (30) | 23 | 22 | 22 | 22 |
+| `multi_turn_base` (20) | 13 | 13 | 10 | 14 |
+| **Total (170)** | **145** | **144** | **127** | **145** |
+| Run time | 28 min | 27 min | 18 min | 27 min |
+
+### Aider Polyglot coding (30 exercises, `whole` format, 2 tries)
+
+| Setting | Passed on try 1 | Passed within 2 tries | Out of context | Time per exercise |
+| --- | ---: | ---: | ---: | ---: |
+| `fast16k-a` | 5 | 17 | 7 | 229 s |
+| `fast16k-b` | 4 | 12 | 12 | 240 s |
+| `fast16k-noreason` | 3 | 10 | 0 | 63 s |
+| `long64k` | Not completed | | | |
+
+- **BFCL run-to-run variance:** The identical runs differed by 1 case, so BFCL separates these settings.
+- **Reasoning off:** BFCL lost 18 cases, mostly in calls to several functions in one turn and in multi-turn tasks. Aider exercises took about a quarter of the time.
+- **64K context:** BFCL matched `fast16k`. Aider did not complete because answers with long reasoning took longer than its fixed 600-second request limit.
+- **Aider run-to-run variance:** The identical runs differed by 5 of 30 exercises. All 5 passed in run A and failed in run B, where 5 more answers used the whole 16K context. A 30-exercise subset cannot separate these settings.
+- **Scope:** These are partial BFCL scores of the Q4_K_M model on `llama.cpp`, so they are not comparable to the BFCL leaderboard or to published full-precision results.
+
 ## Where to tune next
 
 1. **Use one server for steady-state comparisons.** Running two servers at once left only 818 MiB free on the GPU. Use one server and one slot (`-np 1`) when comparing latency or running local agent sessions.

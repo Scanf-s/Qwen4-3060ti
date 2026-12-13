@@ -256,7 +256,7 @@ The [launcher](qwen4/server.py) starts `llama-server` with conservative defaults
 | [`qwen4/`](qwen4/) | Python CLI for verified downloads (`setup`), server launching (`serve`), benchmarking (`bench`), and recall checks (`context-check`) |
 | [`tests/`](tests/) | Unit test suite (`python3 -m unittest discover -s tests`) |
 | [`docs/`](docs/) | Detailed benchmark tables ([`results.md`](docs/results.md)) and SVG diagrams |
-| [`evaluation/`](evaluation/) | C++ coding evaluation harness and [detailed report](evaluation/RESULTS.md) |
+| [`benchmarks/`](benchmarks/) | Scripts and fixed test subsets for the BFCL tool-calling and Aider Polyglot coding benchmarks |
 | [`serve.sh`](serve.sh) | Minimal standalone `llama-server` script without `--jinja` (use `python3 -m qwen4 serve` for tool calling) |
 | `models/`, `runtime/`, `downloads/` | Git-ignored GGUF weights, `llama.cpp` runtime, and downloaded archives |
-| `experiments/`, `evaluation/work/` | Git-ignored benchmark runs, server logs, and evaluation workspaces |
+| `experiments/`, `benchmarks/work/` | Git-ignored benchmark runs, server logs, benchmark tools, and their results |

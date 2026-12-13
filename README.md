@@ -218,16 +218,6 @@ With `--reasoning off` and `--max-tokens 256`, both the 16K `f16` and 64K `q8_0`
 - **Native 64K (`q8_0` KV, `35 / 5` experts, `8` threads):** `1.13 s` TTFT, `459.29 tok/s` prefill, `52.37 tok/s` decode (`6.05 s` for 256 tokens, `430 MiB` free VRAM), and **7.0 s** on Turn 4 recall.
 - **Keep prompt prefixes stable:** When the conversation prefix stays unchanged across turns (`cache_prompt=true`), `llama-server` reuses cached KV states instead of reprocessing the whole history. In a 6,104-token multi-turn test, reusing 4,076 cached tokens cut response time from **22.72 s** to **7.21 s** (3.1x faster).
 
-### 3. Real-world C++ coding evaluation
-
-Qwen4-35B-A3B (`Q4_K_M`) was also tested on six C++ tasks in an isolated `streambrew` snapshot (`ef8896f`), checking every output with the local C++ compiler and CTest.
-
-![Real-world C++ coding evaluation across six tasks](docs/assets/coding-eval-summary.svg)
-
-- **Strong on focused tasks:** The model fixed a single-file bug in 22 s (passing 3 existing CTests) and caught an end-of-stream buffering bug during code review in 13 s. Given compiler error logs, it also diagnosed a CTest failure and wrote a regression test that caught three injected bugs.
-- **Split multi-file changes and pass exact file ranges:** Open-ended repository search failed until given the file lines declaring `request_stop()`. A two-file CLI feature hit output limits in a single prompt, but passed all 3 CTests and 21 CLI checks when split per file with compiler feedback.
-- **Evaluation scope:** These six tasks ran on an earlier 4,096-token WSL2 server setup before moving to native Ubuntu and the 16K to 64K profiles above. See [evaluation/RESULTS.md](evaluation/RESULTS.md) (in Korean) for the full task log and agent prompting tips.
-
 ## Default llama.cpp settings
 
 The [launcher](qwen4/server.py) starts `llama-server` with conservative defaults that work without extra configuration on both native Linux and lower-RAM WSL2 machines. See the [llama.cpp server documentation](https://github.com/ggml-org/llama.cpp/blob/b13024/tools/server/README.md) for full upstream flag details.

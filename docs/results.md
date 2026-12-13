@@ -121,6 +121,26 @@ On the 6-core / 12-thread Ryzen 5 5600X (`34` CPU layers, `1024/512`, MTP `n=2`)
 
 With `--reasoning off` and `--max-tokens 256`, both the 16K `f16` champion (`34` CPU layers, `8` threads: `1.11 s` TTFT, `468.83 tok/s` prefill, `50.43 tok/s` decode, `6.18 s` total, `714 MiB` free VRAM) and the 64K `q8_0` profile (`35` CPU layers, `8` threads: `1.13 s` TTFT, `459.29 tok/s` prefill, `52.37 tok/s` decode, `6.05 s` total, `430 MiB` free VRAM) passed both OpenAI tool calling and the 4-turn `context-check` recall test (6,159 input tokens, recalling `RCACHE-517` in 7.0 s to 7.5 s on Turn 4).
 
+### Microbatch size and long prompts (`34` CPU layers, `none`, 8 threads, MTP `n=2`)
+
+The standard 518-token benchmark hides most of the prefill cost because each request has a fixed overhead. Longer prompts used repeated copies of the benchmark module, with 128 output tokens. Values for `512` and `1024` are the median of 3 server loads, run in alternating order. The `2048` row is a single load.
+
+| Batch / microbatch | Input tokens | TTFT | Prefill | Decode | Total | Min free VRAM |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `1024 / 512` | 518 | 1.09 s | 473.06 tok/s | 56.76 tok/s | 3.35 s | 712 MiB |
+| `1024 / 512` | 3,736 | 5.69 s | 656.59 tok/s | 52.27 tok/s | 8.14 s | 712 MiB |
+| `1024 / 512` | 8,263 | 11.63 s | 710.73 tok/s | 52.39 tok/s | 14.10 s | 712 MiB |
+| `1024 / 512` | 15,267 | 20.87 s | 731.49 tok/s | 47.65 tok/s | 23.56 s | 712 MiB |
+| **`1024 / 1024`** | **518** | **1.04 s** | **499.04 tok/s** | **54.63 tok/s** | **3.38 s** | **590 MiB** |
+| **`1024 / 1024`** | **3,736** | **3.90 s** | **956.97 tok/s** | **47.44 tok/s** | **6.61 s** | **590 MiB** |
+| **`1024 / 1024`** | **8,263** | **7.77 s** | **1,063.04 tok/s** | **53.09 tok/s** | **10.19 s** | **590 MiB** |
+| **`1024 / 1024`** | **15,267** | **13.82 s** | **1,104.62 tok/s** | **50.63 tok/s** | **16.35 s** | **590 MiB** |
+| `2048 / 2048` | 15,267 | 10.13 s | 1,506.96 tok/s | 51.70 tok/s | 12.61 s | 208 MiB |
+
+- **Prefill:** A `1024` microbatch halves the number of computation passes and raised long-prompt prefill by 46% to 51%. Prefill varied by less than 1% between server loads.
+- **Decode:** Identical flags gave 52.31 to 56.79 tok/s across server loads at 518 tokens, so decode differences under about 8% are within run-to-run variance. The microbatch size changed draft acceptance (70% to 66% at 518 tokens), which explains why decode moved in both directions across prompt lengths.
+- **`2048 / 2048`:** Prefill was fastest, but 208 MiB of free VRAM is below the tightest limits measured earlier (409 MiB to 415 MiB), so the profiles use `1024 / 1024`.
+
 ## Where to tune next
 
 1. **Use one server for steady-state comparisons.** Running two servers at once left only 818 MiB free on the GPU. Use one server and one slot (`-np 1`) when comparing latency or running local agent sessions.

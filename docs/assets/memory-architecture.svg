@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 462" width="880" height="462" role="img" aria-labelledby="arch-title arch-desc">
-  <title id="arch-title">How a 32.9 GB model runs at 56.9 tok/s on an 8 GiB GPU</title>
-  <desc id="arch-desc">Memory architecture for 40-layer Qwen4-35B-A3B Q4_K_M in the Fastest 16K profile on native Ubuntu with an RTX 3060 Ti (8 GiB VRAM) and 46 GiB host RAM. Only 3B of 35B parameters run per token. System RAM (~27.2 GiB used) holds layers 1 to 34 of repacked MoE experts, resident embeddings, and a 512 MiB prompt prefix cache. GPU VRAM (7,127 MiB peak used, 714 MiB free) holds attention and 16K f16 KV cache, layers 35 to 40 of MoE experts, and the 1.09 GB Q4_0 MTP draft model (n=2), reaching 1.09 s first token and 56.9 tok/s decode.</desc>
+  <title id="arch-title">How a 32.9 GB model runs at 55 tok/s on an 8 GiB GPU</title>
+  <desc id="arch-desc">Memory architecture for 40-layer Qwen4-35B-A3B Q4_K_M in the Fastest 16K profile on native Ubuntu with an RTX 3060 Ti (8 GiB VRAM) and 46 GiB host RAM. Only 3B of 35B parameters run per token. System RAM (~27.2 GiB used) holds layers 1 to 34 of repacked MoE experts, resident embeddings, and a 512 MiB prompt prefix cache. GPU VRAM (7,251 MiB peak used, 590 MiB free) holds attention and 16K f16 KV cache, layers 35 to 40 of MoE experts, and the 1.09 GB Q4_0 MTP draft model (n=2), reaching 1.04 s first token and about 55 tok/s decode.</desc>
 
   <defs>
     <style>
@@ -36,7 +36,7 @@
   <rect x="0.5" y="0.5" width="879" height="461" rx="12" fill="#ffffff" stroke="#cbd5e1" />
 
   <!-- Header -->
-  <text x="24" y="32" class="font title">How a 32.9 GB model runs at 56.9 tok/s on an 8 GiB GPU</text>
+  <text x="24" y="32" class="font title">How a 32.9 GB model runs at 55 tok/s on an 8 GiB GPU</text>
   <text x="24" y="52" class="font subtitle">Fastest 16K profile for 40-layer Qwen4-35B-A3B (Q4_K_M) on RTX 3060 Ti + 46 GiB Ubuntu host</text>
 
   <!-- Top KPI strip -->
@@ -46,11 +46,11 @@
 
   <rect x="312" y="66" width="264" height="46" rx="8" fill="#f0fdfa" stroke="#99f6e4" />
   <text x="326" y="84" class="font kpi-label">PROMPT READING (TTFT)</text>
-  <text x="326" y="102" class="font kpi-val-teal">1.09 s first token (477 tok/s)</text>
+  <text x="326" y="102" class="font kpi-val-teal">1.04 s first token (499 tok/s)</text>
 
   <rect x="588" y="66" width="268" height="46" rx="8" fill="#f5f3ff" stroke="#ddd6fe" />
   <text x="602" y="84" class="font kpi-label">TOKEN GENERATION (MTP n=2)</text>
-  <text x="602" y="102" class="font kpi-val-purple">56.9 tok/s (70% draft accepted)</text>
+  <text x="602" y="102" class="font kpi-val-purple">54.6 tok/s (66% draft accepted)</text>
 
   <!-- Left Panel: System RAM -->
   <rect x="24" y="126" width="380" height="260" rx="10" fill="#f8fafc" stroke="#cbd5e1" />
@@ -102,9 +102,9 @@
   <rect x="492" y="164" width="348" height="10" rx="5" fill="#d1fae5" />
   <rect x="492" y="164" width="136" height="10" rx="3" fill="#3b82f6" />
   <rect x="630" y="164" width="108" height="10" rx="2" fill="#6366f1" />
-  <rect x="740" y="164" width="68" height="10" rx="2" fill="#8b5cf6" />
-  <rect x="810" y="164" width="30" height="10" rx="3" fill="#10b981" />
-  <text x="492" y="188" class="font bar-caption">8 GiB split: attention + KV | 6 MoE layers | MTP draft | 714 MiB free</text>
+  <rect x="740" y="164" width="73" height="10" rx="2" fill="#8b5cf6" />
+  <rect x="815" y="164" width="25" height="10" rx="3" fill="#10b981" />
+  <text x="492" y="188" class="font bar-caption">8 GiB split: attention + KV | 6 MoE layers | MTP draft | 590 MiB free</text>
 
   <!-- VRAM Block 1 -->
   <rect x="492" y="198" width="348" height="46" rx="7" fill="#dbeafe" stroke="#60a5fa" />
@@ -125,11 +125,11 @@
   <text x="504" y="321" class="font block-title">MTP Draft (Q4_0, n=2) + Batch Buffers</text>
   <rect x="756" y="307" width="72" height="19" rx="9.5" fill="#ddd6fe" />
   <text x="792" y="320" text-anchor="middle" class="font tag">~1.4 GiB</text>
-  <text x="504" y="338" class="font block-sub">1.09 GB GPU draft model + <tspan class="mono">1024/512</tspan> prompt batches</text>
+  <text x="504" y="338" class="font block-sub">1.09 GB GPU draft model + <tspan class="mono">1024/1024</tspan> prompt batches</text>
 
   <!-- VRAM Block 4 -->
   <rect x="492" y="354" width="348" height="24" rx="6" fill="#d1fae5" stroke="#34d399" />
-  <text x="504" y="370" class="font tag-green">Free VRAM headroom: 714 MiB</text>
+  <text x="504" y="370" class="font tag-green">Free VRAM headroom: 590 MiB</text>
   <text x="828" y="370" text-anchor="end" class="font block-sub">(4,326 MiB if all CPU)</text>
 
   <!-- Bottom API Strip -->

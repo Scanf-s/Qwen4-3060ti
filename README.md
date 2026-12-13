@@ -1,6 +1,6 @@
 # Qwen4-3060ti
 
-Run **Qwen4-35B-A3B (`Q4_K_M`, ~32.9 GB)** locally on an **8 GiB NVIDIA GPU** at up to **56.9 tokens/s** using `llama.cpp`.
+Run **Qwen4-35B-A3B (`Q4_K_M`, ~32.9 GB)** locally on an **8 GiB NVIDIA GPU** with about **55 tokens/s** decode and up to **1,100 tokens/s** prefill on long prompts, using `llama.cpp`.
 
 This repository provides a Python CLI (`qwen4`) with no external packages. It downloads and verifies all files, runs an OpenAI-compatible local server with native tool calling, and benchmarks speed, VRAM, and recall.
 
@@ -10,12 +10,12 @@ This repository provides a Python CLI (`qwen4`) with no external packages. It do
 
 | Profile | Context | First token (TTFT) | Prefill speed | Decode speed | Total time | Min free VRAM |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Fastest 16K** (32+ GiB RAM, native Ubuntu) | 16,384 | **1.09 s** | **476.98 tok/s** | **56.86 tok/s** | **3.34 s** | 714 MiB |
+| **Fastest 16K** (32+ GiB RAM, native Ubuntu) | 16,384 | **1.04 s** | **499.04 tok/s** | **54.63 tok/s** | **3.38 s** | 590 MiB |
 | **Long-Context 64K** (32+ GiB RAM, `q8_0` KV) | 65,536 | 1.14 s | 452.80 tok/s | 50.41 tok/s | 3.68 s | 858 MiB |
 | **Shared GPU** (leaves VRAM for desktop apps) | 16,384 | 3.27 s | 158.31 tok/s | 41.53 tok/s | 6.36 s | 2,603 MiB |
 | **Most free VRAM** (all MoE experts on CPU) | 16,384 | 3.59 s | 144.45 tok/s | 38.72 tok/s | 6.89 s | **4,326 MiB** |
 
-*Measured with `python3 -m qwen4 bench --max-tokens 128` (518 input tokens, 128 output tokens, median of 3 timed runs after warm-up, plus an OpenAI tool-call check).*
+*Measured with `python3 -m qwen4 bench --max-tokens 128` (518 input tokens, 128 output tokens, median of 3 timed runs after warm-up, plus an OpenAI tool-call check). Fastest 16K values are the median of 3 server loads. With 15,267 input tokens, Fastest 16K prefill reaches 1,104.62 tok/s (13.82 s TTFT).*
 
 <a id="abstract"></a>
 ## How it works
@@ -63,7 +63,7 @@ Pick the command that matches your available system RAM.
 ```sh
 LLAMA_ARG_CACHE_RAM=512 LLAMA_ARG_CTX_CHECKPOINTS=2 \
   python3 -m qwen4 serve --gpu-layers all --cpu-expert-layers 34 \
-  --batch-size 1024 --microbatch-size 512 --threads 8 \
+  --batch-size 1024 --microbatch-size 1024 --threads 8 \
   --load-mode none --mtp --mtp-draft-tokens 2
 ```
 
@@ -106,7 +106,7 @@ All measurements below used `python3 -m qwen4 bench --max-tokens 128` on the [re
 
 | Profile | Best for | Host RAM | Context / KV | MoE split (CPU / GPU) | MTP | Median total | Decode | Min free VRAM |
 | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: |
-| **Fastest 16K** | Lowest latency and fastest generation | 32+ GiB (`none`) | 16K / `f16` | `34 / 6` | On (`n=2`) | **3.34 s** | **56.86 tok/s** | **714 MiB** |
+| **Fastest 16K** | Lowest latency and fastest generation | 32+ GiB (`none`) | 16K / `f16` | `34 / 6` | On (`n=2`) | **3.38 s** | **54.63 tok/s** | **590 MiB** |
 | **Long-Context 64K** | Multi-file coding and long sessions | 32+ GiB (`none`) | 64K / `q8_0` | `36 / 4` | On (`n=2`) | 3.68 s | 50.41 tok/s | 858 MiB |
 | **Low-RAM 16K (`mmap`)** | Fast generation when RAM is under 32 GiB | < 32 GiB (`mmap`) | 16K / `f16` | `34 / 6` | On (`n=2`) | 3.91 s | 55.90 tok/s | 744 MiB |
 | **Dedicated GPU (no MTP)** | Fast prompt reading without the draft model | Any (`mmap`) | 16K / `f16` | `32 / 8` | Off | 4.43 s | 43.84 tok/s | 771 MiB |
@@ -120,7 +120,7 @@ Requires `python3 -m qwen4 setup --mtp`.
 ```sh
 LLAMA_ARG_CACHE_RAM=512 LLAMA_ARG_CTX_CHECKPOINTS=2 \
   python3 -m qwen4 serve --gpu-layers all --cpu-expert-layers 34 \
-  --batch-size 1024 --microbatch-size 512 --threads 8 \
+  --batch-size 1024 --microbatch-size 1024 --threads 8 \
   --load-mode none --mtp --mtp-draft-tokens 2
 ```
 
@@ -176,7 +176,7 @@ python3 -m qwen4 serve --gpu-layers all
 
 ### 1. Step-by-step tuning on native Ubuntu
 
-Starting from the all-CPU-experts baseline (`6.89 s`), five targeted changes cut total `qwen4 bench --max-tokens 128` latency by **51.5%** (to **3.34 s**). Together, these changes raised prefill speed by **3.3x** (to **476.98 tok/s**) and decode speed by **47%** (to **56.86 tok/s**) with **714 MiB** of free VRAM.
+Starting from the all-CPU-experts baseline (`6.89 s`), five targeted changes cut total `qwen4 bench --max-tokens 128` latency by **51.5%** (to **3.34 s**). Together, these changes raised prefill speed by **3.3x** (to **476.98 tok/s**) and decode speed by **47%** (to **56.86 tok/s**) with **714 MiB** of free VRAM. A sixth change, a 1,024-token microbatch, keeps short-prompt latency about the same and reads long prompts about 50% faster.
 
 ![Step-by-step latency and decode speed gains on native Ubuntu](docs/assets/tuning-progression.svg)
 
@@ -186,13 +186,15 @@ Starting from the all-CPU-experts baseline (`6.89 s`), five targeted changes cut
 | **2. GPU experts + batch** | `34 / 6` experts, `512 / 256`, `mmap`, MTP off | 2.23 s | 232.60 tok/s | 42.74 tok/s | 5.22 s (-24.2%) | 1,713 MiB |
 | **3. Larger batch + MTP (`n=3`)** | `34 / 6` experts, `1024 / 512`, `mmap`, MTP `n=3` | 1.62 s | 318.97 tok/s | 48.58 tok/s | 4.26 s (-38.2%) | 744 MiB |
 | **4. Tune MTP to `n=2`** | `34 / 6` experts, `1024 / 512`, `mmap`, MTP `n=2` | 1.62 s | 320.15 tok/s | 55.90 tok/s | 3.91 s (-43.3%) | 744 MiB |
-| **5. Fastest 16K (CPU repack)** | `34 / 6` experts, `1024 / 512`, `8` thr, `none`, MTP `n=2` | **1.09 s** | **476.98 tok/s** | **56.86 tok/s** | **3.34 s (-51.5%)** | **714 MiB** |
+| **5. CPU repack** | `34 / 6` experts, `1024 / 512`, `8` thr, `none`, MTP `n=2` | 1.09 s | 476.98 tok/s | 56.86 tok/s | 3.34 s (-51.5%) | 714 MiB |
+| **6. Fastest 16K (larger microbatch)** | `34 / 6` experts, `1024 / 1024`, `8` thr, `none`, MTP `n=2` | **1.04 s** | **499.04 tok/s** | **54.63 tok/s** | **3.38 s (-50.9%)** | **590 MiB** |
 | **Long-Context 64K (`q8_0` KV)** | `36 / 4` experts, `65,536` ctx, `1024 / 512`, `none`, `q8_0`, MTP `n=2` | 1.14 s | 452.80 tok/s | 50.41 tok/s | 3.68 s (-46.6%) | 858 MiB |
 
 Why each change helped:
 
 - **GPU expert placement (`--cpu-expert-layers 34`):** Places the last 6 MoE layers on the GPU (~2.5 GiB VRAM) while leaving room for the MTP draft model and desktop apps.
 - **Larger prompt batching (`1024 / 512`):** Raising batch sizes from `512 / 256` to `1024 / 512` cut time to first token by 28% for under 100 MiB of extra VRAM.
+- **Larger microbatch (`--microbatch-size 1024`):** Each microbatch is one computation pass through all layers, so fewer passes reduce the fixed cost per pass. With 15,267 input tokens, prefill rose from `731` to `1,105 tok/s` (`20.87 s` to `13.82 s` TTFT) for 121 MiB of extra VRAM. With 518 input tokens, the gain is only 5%. `2048 / 2048` reached `1,507 tok/s` but left only 208 MiB of free VRAM, which is too close to the out-of-memory limit.
 - **2-token MTP drafting (`--mtp-draft-tokens 2`):** Lowering the draft limit from `3` to `2` raised draft acceptance from `51%` (`228/444`) to `70%` (`222/318`). Decode speed rose from `48.58` to `55.90 tok/s`, whereas drafting 4 or 5 tokens slowed generation because rejected tokens still run on the CPU.
 - **CPU weight repacking (`--load-mode none`):** `mmap` prevents `llama.cpp` from repacking CPU-offloaded MoE tensors. Loading weights into RAM (~23.6 s startup, ~27.2 GiB RSS, zero major page faults after load) raised prefill speed from `320` to `477 tok/s` (+49%).
 - **8 CPU threads (`--threads 8`):** On the 6-core / 12-thread Ryzen 5 5600X, `6` to `8` threads performed best. Using all `12` threads caused hyperthread contention during speculative batch verification (`-tb`) and dropped decode speed below `48.5 tok/s`.
